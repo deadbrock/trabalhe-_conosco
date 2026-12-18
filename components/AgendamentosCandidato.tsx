@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Calendar, Clock, MapPin, Video, Plus, Trash2, Edit2 } from 'lucide-react';
+import { Calendar, Clock, MapPin, Video, Plus, Trash2, Edit2 } from '@/components/rh-icons';
 import { apiGet, apiPost, apiDelete, apiPut } from '@/lib/api';
 import { AgendamentosSkeleton } from './Skeleton';
 
@@ -367,4 +367,3 @@ export default function AgendamentosCandidato({
     </div>
   );
 }
-

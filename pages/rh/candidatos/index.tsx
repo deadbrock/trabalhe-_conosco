@@ -5,13 +5,14 @@ import api from "@/lib/api";
 import ModalReprovacao from "@/components/ModalReprovacao";
 import RHLayout from "@/components/RHLayout";
 import { motion } from "framer-motion";
-import { Search, Users, FileText, Briefcase, MapPin, ChevronRight, Clock, ArrowLeft, Mail, Phone, Download, MessageCircle, CheckCircle, XCircle, Star, Eye, Calendar, Send, Loader2 } from "lucide-react";
+import { Search, Users, FileText, Briefcase, MapPin, ChevronRight, Clock, ArrowLeft, Mail, Phone, Download, MessageCircle, CheckCircle, XCircle, Star, Eye, EyeOff, Calendar, Send, Loader2, Info, Lightbulb } from "@/components/rh-icons";
 import Link from "next/link";
 import ComentariosCandidato from "@/components/ComentariosCandidato";
 import TagsCandidato from "@/components/TagsCandidato";
 import AgendamentosCandidato from "@/components/AgendamentosCandidato";
 import PontuacaoCandidato from "@/components/PontuacaoCandidato";
 import { StatusBadge, StatusEmoji } from "@/components/StatusEmoji";
+import { rhDisplayName } from "@/lib/rh-display-name";
 import CandidateTimeline from "@/components/CandidateTimeline";
 import { NotasRapidas, AvaliacaoCandidato } from "@/components/NotasAvaliacao";
 import { ActivityLogCompact } from "@/components/ActivityLog";
@@ -69,7 +70,7 @@ export default function RHCandidatos() {
 
   const token = typeof window !== "undefined" ? localStorage.getItem("rh_token") || undefined : undefined;
   const userId = typeof window !== "undefined" ? parseInt(localStorage.getItem("rh_user_id") || "1") : 1;
-  const userName = typeof window !== "undefined" ? localStorage.getItem("rh_user_name") || "Usuário RH" : "Usuário RH";
+  const userName = typeof window !== "undefined" ? rhDisplayName(localStorage.getItem("rh_user_name") || "Usuário RH") : "Usuário RH";
 
   const load = async () => {
     setLoading(true);
@@ -310,8 +311,8 @@ export default function RHCandidatos() {
                       ? 'bg-orange-200 text-orange-800 border border-orange-300'
                       : 'bg-yellow-200 text-yellow-800 border border-yellow-300'
                   }`}>
-                    {vagaSelecionada.status === 'desativada' ? '🚫 Vaga Desativada' : 
-                     vagaSelecionada.status === 'oculta' ? '👁️ Vaga Oculta' : 
+                    {vagaSelecionada.status === 'desativada' ? <><XCircle className="inline h-4 w-4 mr-1" /> Vaga Desativada</> :
+                     vagaSelecionada.status === 'oculta' ? <><EyeOff className="inline h-4 w-4 mr-1" /> Vaga Oculta</> :
                      `Status: ${vagaSelecionada.status}`}
                   </span>
                 )}
@@ -354,12 +355,12 @@ export default function RHCandidatos() {
               <p className={`text-sm font-semibold ${
                 vagaSelecionada.status === 'desativada' ? 'text-gray-800' : 'text-orange-800'
               }`}>
-                ℹ️ {vagaSelecionada.status === 'desativada' 
+                <Info className="inline h-4 w-4 mr-1" /> {vagaSelecionada.status === 'desativada'
                   ? 'Esta vaga está desativada. Os candidatos ainda podem ser consultados e gerenciados.' 
                   : 'Esta vaga está oculta do site público. Os candidatos existentes ainda podem ser consultados.'}
               </p>
               <p className="text-xs text-gray-600 mt-1">
-                💡 <strong>Dica:</strong> Para excluir esta vaga sem perder os candidatos, mova todos para o "Banco de Talentos" primeiro.
+                <Lightbulb className="inline h-4 w-4 mr-1" /> <strong>Dica:</strong> Para excluir esta vaga sem perder os candidatos, mova todos para o "Banco de Talentos" primeiro.
               </p>
             </motion.div>
           )}
@@ -1073,8 +1074,8 @@ export default function RHCandidatos() {
                             ? 'bg-orange-100 text-orange-700'
                             : 'bg-yellow-100 text-yellow-700'
                         }`}>
-                          {vaga.status === 'desativada' ? '🚫 Desativada' : 
-                           vaga.status === 'oculta' ? '👁️ Oculta' : 
+                          {vaga.status === 'desativada' ? <><XCircle className="inline h-3 w-3 mr-1" /> Desativada</> :
+                           vaga.status === 'oculta' ? <><EyeOff className="inline h-3 w-3 mr-1" /> Oculta</> :
                            vaga.status}
                         </span>
                       )}

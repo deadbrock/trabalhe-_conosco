@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Save, X, Eye, Sparkles } from 'lucide-react';
+import { Save, X, Eye, Sparkles, FileText, Mail, MessageSquare, Lightbulb, AlertTriangle, Tag } from '@/components/rh-icons';
 import { apiPost, apiPut, apiGet } from '../lib/api';
 
 interface Template {
@@ -224,7 +224,7 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
         {/* Formulário */}
         <div className="space-y-6">
           <div className="bg-white rounded-lg shadow-sm p-6 space-y-4">
-            <h3 className="font-semibold text-gray-900 text-lg">📝 Informações Básicas</h3>
+            <h3 className="flex items-center gap-2 font-semibold text-gray-900 text-lg"><FileText className="h-5 w-5" /> Informações Básicas</h3>
 
             {/* Tipo */}
             <div>
@@ -241,7 +241,7 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
-                  <div className="text-3xl mb-2">📧</div>
+                  <Mail className="h-7 w-7 mx-auto mb-2" />
                   <div className="font-medium">Email</div>
                 </button>
                 <button
@@ -253,7 +253,7 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
-                  <div className="text-3xl mb-2">💬</div>
+                  <MessageSquare className="h-7 w-7 mx-auto mb-2" />
                   <div className="font-medium">WhatsApp</div>
                 </button>
               </div>
@@ -332,7 +332,7 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
               ))}
             </div>
             <p className="text-xs text-gray-500 mt-4">
-              💡 Clique para inserir no cursor ou digite manualmente
+              <Lightbulb className="inline h-4 w-4 mr-1" /> Clique para inserir no cursor ou digite manualmente
             </p>
           </div>
         </div>
@@ -360,7 +360,7 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
                 <span>{template.conteudo.length} caracteres</span>
                 {template.tipo === 'whatsapp' && template.conteudo.length > 4096 && (
                   <span className="text-red-600 font-medium">
-                    ⚠️ WhatsApp tem limite de 4096 caracteres
+                    <AlertTriangle className="inline h-4 w-4 mr-1" /> WhatsApp tem limite de 4096 caracteres
                   </span>
                 )}
               </div>
@@ -369,7 +369,7 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
               {template.variaveis.length > 0 && (
                 <div className="mt-4 p-3 bg-purple-50 rounded-lg">
                   <div className="text-sm font-medium text-purple-900 mb-2">
-                    🎯 Variáveis detectadas:
+              <Tag className="inline h-4 w-4 mr-1" /> Variáveis detectadas:
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {template.variaveis.map((v) => (
@@ -386,7 +386,7 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
             </div>
           ) : (
             <div className="bg-white rounded-lg shadow-sm p-6">
-              <h3 className="font-semibold text-gray-900 text-lg mb-4">👁️ Preview</h3>
+              <h3 className="flex items-center gap-2 font-semibold text-gray-900 text-lg mb-4"><Eye className="h-5 w-5" /> Preview</h3>
               
               {template.tipo === 'email' && template.assunto && (
                 <div className="mb-4 p-3 bg-blue-50 rounded-lg">
@@ -410,7 +410,7 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
               </div>
 
               <div className="mt-4 p-3 bg-yellow-50 rounded-lg text-sm text-yellow-800">
-                <strong>💡 Dica:</strong> As partes destacadas em amarelo serão substituídas por dados reais ao enviar.
+                <strong><Lightbulb className="inline h-4 w-4 mr-1" /> Dica:</strong> As partes destacadas em amarelo serão substituídas por dados reais ao enviar.
               </div>
             </div>
           )}
@@ -419,4 +419,3 @@ export default function TemplateEditor({ templateId, onSave, onCancel }: Templat
     </div>
   );
 }
-

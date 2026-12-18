@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Star, TrendingUp, Award } from 'lucide-react';
+import { Star, TrendingUp, Award } from '@/components/rh-icons';
 import { apiPost } from '@/lib/api';
 
 interface PontuacaoCandidatoProps {
@@ -119,4 +119,3 @@ export default function PontuacaoCandidato({
     </div>
   );
 }
-

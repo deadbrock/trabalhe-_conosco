@@ -1,10 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import RHLayout from "@/components/RHLayout";
-import { Plus, Search, Edit, Trash2, Eye, EyeOff, RefreshCw, MapPin, Briefcase } from "lucide-react";
+import { Plus, Search, Edit, Trash2, Eye, EyeOff, RefreshCw, MapPin, Briefcase } from "@/components/rh-icons";
 import { SectionTitle } from "@/components/ui/SectionTitle";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -24,6 +23,7 @@ export type Vaga = {
 };
 
 export default function RHVagas() {
+  const reduceMotion = useReducedMotion();
   const [items, setItems] = useState<Vaga[]>([]);
   const [statusFilter, setStatusFilter] = useState<"ativa" | "inativa" | "all">("all");
   const [q, setQ] = useState("");
@@ -90,10 +90,10 @@ export default function RHVagas() {
 
   return (
     <RHLayout>
-      <div className="space-y-10">
+      <div className="rh-vacancies space-y-10">
         <SectionTitle
           title="Vagas"
-          subtitle="Publique e gerencie as vagas disponíveis"
+          subtitle="Gerencie publicações e mantenha as oportunidades atualizadas."
           icon={<Briefcase className="h-5 w-5" />}
           right={
             <Button onClick={() => { setEditing(null); setModalOpen(true); }} gradient>
@@ -103,14 +103,14 @@ export default function RHVagas() {
           }
         />
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Filtros</CardTitle>
-            <CardDescription>Encontre vagas por texto e status</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-[1fr_220px_180px]">
+        <section className="rh-vacancies-filters" aria-label="Filtros de vagas">
+          <div className="rh-filter-heading">
+            <strong>Encontre uma vaga</strong>
+            <span>Busque pelo título, endereço ou descrição.</span>
+          </div>
+          <div className="rh-filter-controls">
               <Input
+                aria-label="Buscar vagas por título, endereço ou descrição"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && load()}
@@ -118,6 +118,7 @@ export default function RHVagas() {
                 leftIcon={<Search className="h-4 w-4" />}
               />
               <Select
+                ariaLabel="Filtrar vagas por status"
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as "ativa" | "inativa" | "all")}
               >
@@ -125,37 +126,44 @@ export default function RHVagas() {
                 <option value="ativa">Ativas</option>
                 <option value="inativa">Inativas</option>
               </Select>
-              <Button onClick={load} disabled={loading} variant="outline" tone="primary">
-                <RefreshCw className={loading ? "h-4 w-4 animate-spin" : "h-4 w-4"} />
-                {loading ? "Atualizando…" : "Atualizar"}
+              <Button onClick={load} disabled={loading}>
+                {loading ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+                {loading ? "Buscando…" : "Buscar"}
               </Button>
-            </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
         {/* Lista de Vagas */}
-        <div className="bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
+        <div className="rh-vacancies-list bg-white rounded-2xl shadow-md border border-gray-100 overflow-hidden">
+          <div className="rh-vacancies-heading flex items-center justify-between gap-4 px-6 py-4 border-b border-gray-100 bg-gray-50 text-sm font-semibold text-gray-800">
+            <span>Vagas cadastradas</span>
+            <span>{filtered.length} {filtered.length === 1 ? "vaga encontrada" : "vagas encontradas"}</span>
+          </div>
           {filtered.length === 0 ? (
             <div className="p-16 text-center">
               <Briefcase className="w-20 h-20 text-gray-300 mx-auto mb-4" />
               <p className="text-gray-700 text-lg font-semibold mb-2">Nenhuma vaga encontrada</p>
-              <p className="text-gray-500 text-sm">Crie sua primeira vaga clicando no botão acima</p>
+              <p className="text-gray-500 text-sm">
+                {q.trim() || statusFilter !== "all"
+                  ? "Tente ajustar a busca ou o filtro de status."
+                  : "Crie sua primeira vaga clicando em Nova Vaga."}
+              </p>
             </div>
           ) : (
             <div className="divide-y divide-gray-100">
               {filtered.map((v, idx) => (
                 <motion.div
                   key={v.id}
-                  initial={{ opacity: 0, y: 10 }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.05 }}
-                  className="p-6 hover:bg-gradient-to-r hover:from-gray-50 hover:to-transparent transition-all duration-300 border-l-4 border-transparent hover:border-secondary"
+                  transition={{ duration: 0.35, delay: reduceMotion ? 0 : Math.min(idx, 6) * 0.045 }}
+                  className="rh-vacancy-row p-6 border-l-4 border-transparent hover:border-secondary hover:bg-gray-50 transition-colors"
                 >
-                  <div className="flex items-start justify-between gap-6">
-                    <div className="flex-grow">
-                      <div className="flex items-center gap-3 mb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 sm:gap-6">
+                    <div className="flex-grow min-w-0">
+                      <div className="flex flex-wrap items-center gap-3 mb-3">
                         <h3 className="text-xl font-semibold text-dark">{v.titulo}</h3>
-                        <span className={`px-3 py-1 rounded-md text-xs font-bold uppercase shadow-sm ${
+                        <span className={`rh-vacancy-status px-3 py-1 rounded-md text-xs font-bold uppercase ${
                           v.status === 'ativa' 
                             ? 'bg-gradient-to-r from-green-500 to-green-600 text-white' 
                             : 'bg-gray-200 text-gray-600'
@@ -177,31 +185,35 @@ export default function RHVagas() {
                         <p className="text-gray-600 line-clamp-2 leading-relaxed">{v.descricao}</p>
                       )}
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="rh-vacancy-actions flex flex-wrap items-center gap-2 shrink-0">
                       <button 
                         onClick={() => { setEditing(v); setModalOpen(true); }}
-                        className="p-2.5 rounded-lg hover:bg-blue-50 text-secondary hover:scale-110 transition-all duration-300 shadow-sm hover:shadow-md"
+                        className="p-2.5 rounded-lg text-secondary hover:bg-blue-50 transition-colors"
                         title="Editar"
+                        aria-label={`Editar vaga ${v.titulo}`}
                       >
-                        <Edit className="w-5 h-5" />
+                        <Edit size={16} /> <span>Editar</span>
                       </button>
                       <button 
                         onClick={() => onToggle(v)}
-                        className={`p-2.5 rounded-lg transition-all duration-300 shadow-sm hover:shadow-md hover:scale-110 ${
+                        className={`p-2.5 rounded-lg transition-colors ${
                           v.status === 'ativa'
                             ? 'hover:bg-yellow-50 text-yellow-600'
                             : 'hover:bg-green-50 text-green-600'
                         }`}
                         title={v.status === 'ativa' ? 'Despublicar' : 'Publicar'}
+                        aria-label={`${v.status === 'ativa' ? 'Despublicar' : 'Publicar'} vaga ${v.titulo}`}
                       >
-                        {v.status === 'ativa' ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                        {v.status === 'ativa' ? <EyeOff size={16} /> : <Eye size={16} />}
+                        <span>{v.status === 'ativa' ? 'Despublicar' : 'Publicar'}</span>
                       </button>
                       <button 
                         onClick={() => onDelete(v.id)}
-                        className="p-2.5 rounded-lg hover:bg-red-50 text-primary hover:scale-110 transition-all duration-300 shadow-sm hover:shadow-md"
+                        className="p-2.5 rounded-lg text-primary hover:bg-red-50 transition-colors"
                         title="Excluir"
+                        aria-label={`Excluir vaga ${v.titulo}`}
                       >
-                        <Trash2 className="w-5 h-5" />
+                        <Trash2 size={16} /> <span>Excluir</span>
                       </button>
                     </div>
                   </div>
@@ -225,15 +237,19 @@ export default function RHVagas() {
               initial={{ y: 20, opacity: 0 }} 
               animate={{ y: 0, opacity: 1 }} 
               exit={{ y: 20, opacity: 0 }} 
-              className="w-full max-w-3xl bg-white rounded-3xl shadow-2xl my-8"
+              className="rh-vacancy-modal w-full max-w-3xl bg-white rounded-3xl shadow-2xl my-8"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="rh-vacancy-modal-title"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="bg-gradient-to-r from-primary to-secondary p-6 rounded-t-3xl">
+              <div className="rh-vacancy-modal-header bg-gradient-to-r from-primary to-secondary p-6 rounded-t-3xl">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-2xl font-bold text-white">{editing ? "Editar Vaga" : "Criar Nova Vaga"}</h2>
+                  <h2 id="rh-vacancy-modal-title" className="text-2xl font-bold text-white">{editing ? "Editar Vaga" : "Criar Nova Vaga"}</h2>
                   <button 
                     onClick={() => { setModalOpen(false); setEditing(null); }} 
                     className="p-2 hover:bg-white/20 rounded-lg transition-all text-white"
+                    aria-label="Fechar formulário de vaga"
                   >
                     ×
                   </button>

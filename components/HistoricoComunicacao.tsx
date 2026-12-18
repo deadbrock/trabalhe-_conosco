@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Mail, MessageSquare, CheckCircle, XCircle, Clock, Eye, Filter } from 'lucide-react';
+import { Mail, MessageSquare, CheckCircle, XCircle, Clock, Eye, Filter, History } from '@/components/rh-icons';
 import { apiGet } from '../lib/api';
 
 interface Comunicacao {
@@ -102,7 +102,7 @@ export default function HistoricoComunicacao({ candidatoId, vagaId, limite = 50 
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">📜 Histórico de Comunicações</h2>
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-gray-900"><History className="h-6 w-6" /> Histórico de Comunicações</h2>
           <p className="text-gray-600 mt-1">
             {total} {total === 1 ? 'comunicação' : 'comunicações'} registrada{total !== 1 ? 's' : ''}
           </p>
@@ -120,8 +120,8 @@ export default function HistoricoComunicacao({ candidatoId, vagaId, limite = 50 
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
           >
             <option value="all">Todos os tipos</option>
-            <option value="email">📧 Email</option>
-            <option value="whatsapp">💬 WhatsApp</option>
+            <option value="email">Email</option>
+            <option value="whatsapp">WhatsApp</option>
           </select>
 
           <select
@@ -130,16 +130,16 @@ export default function HistoricoComunicacao({ candidatoId, vagaId, limite = 50 
             className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
           >
             <option value="all">Todos os status</option>
-            <option value="enviado">✅ Enviado</option>
-            <option value="lido">👁️ Lido</option>
-            <option value="falhou">❌ Falhou</option>
+            <option value="enviado">Enviado</option>
+            <option value="lido">Lido</option>
+            <option value="falhou">Falhou</option>
           </select>
 
           <div className="flex-1"></div>
 
           <div className="text-sm text-gray-600">
-            📧 {comunicacoes.filter(c => c.tipo === 'email').length} emails • 
-            💬 {comunicacoes.filter(c => c.tipo === 'whatsapp').length} WhatsApp
+            {comunicacoes.filter(c => c.tipo === 'email').length} emails •
+            {' '}{comunicacoes.filter(c => c.tipo === 'whatsapp').length} WhatsApp
           </div>
         </div>
       </div>
@@ -147,7 +147,7 @@ export default function HistoricoComunicacao({ candidatoId, vagaId, limite = 50 
       {/* Lista */}
       {comunicacoes.length === 0 ? (
         <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-          <div className="text-6xl mb-4">📭</div>
+          <Mail className="h-12 w-12 mx-auto mb-4 text-gray-400" />
           <h3 className="text-xl font-semibold text-gray-900 mb-2">Nenhuma comunicação encontrada</h3>
           <p className="text-gray-600">
             Não há comunicações registradas com os filtros aplicados
@@ -215,7 +215,7 @@ export default function HistoricoComunicacao({ candidatoId, vagaId, limite = 50 
                           ? 'bg-purple-100 text-purple-700'
                           : 'bg-blue-100 text-blue-700'
                       }`}>
-                        {com.enviado_por === 'automatico' ? '🤖 Automático' : '👤 Manual'}
+                        {com.enviado_por === 'automatico' ? 'Automático' : 'Manual'}
                       </span>
                       {com.usuario_nome && (
                         <>
@@ -262,7 +262,7 @@ export default function HistoricoComunicacao({ candidatoId, vagaId, limite = 50 
             <div className="p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
                 <h3 className="text-xl font-bold text-gray-900">
-                  {comunicacaoSelecionada.tipo === 'email' ? '📧' : '💬'} Detalhes da Comunicação
+                  {comunicacaoSelecionada.tipo === 'email' ? <Mail className="inline h-5 w-5 mr-1" /> : <MessageSquare className="inline h-5 w-5 mr-1" />} Detalhes da Comunicação
                 </h3>
                 <button
                   onClick={() => setComunicacaoSelecionada(null)}
@@ -300,7 +300,7 @@ export default function HistoricoComunicacao({ candidatoId, vagaId, limite = 50 
                 <div>
                   <span className="text-sm font-medium text-gray-600">Tipo de envio:</span>
                   <p className="text-gray-900">
-                    {comunicacaoSelecionada.enviado_por === 'automatico' ? '🤖 Automático' : '👤 Manual'}
+                    {comunicacaoSelecionada.enviado_por === 'automatico' ? 'Automático' : 'Manual'}
                   </p>
                 </div>
                 {comunicacaoSelecionada.template_nome && (
@@ -354,4 +354,3 @@ export default function HistoricoComunicacao({ candidatoId, vagaId, limite = 50 
     </div>
   );
 }
-

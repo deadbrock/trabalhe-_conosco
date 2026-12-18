@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { MessageCircle, Send, Trash2, Star, StarOff } from 'lucide-react';
+import { MessageCircle, Send, Trash2, Star, StarOff } from '@/components/rh-icons';
 import { apiGet, apiPost, apiDelete } from '@/lib/api';
 import { ComentariosSkeleton } from './Skeleton';
 
@@ -195,4 +195,3 @@ export default function ComentariosCandidato({
     </div>
   );
 }
-

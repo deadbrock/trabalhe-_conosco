@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import RHLayout from '../../components/RHLayout';
 import api from '../../lib/api';
-import { FileText, CheckCircle, XCircle, Clock, AlertCircle, ExternalLink, Eye, Download, CheckCheck, Ban } from 'lucide-react';
+import { FileText, CheckCircle, XCircle, Clock, AlertCircle, ExternalLink, Eye, Download, CheckCheck, Ban } from '@/components/rh-icons';
 
 interface Documento {
   id: number;
@@ -770,4 +770,3 @@ function DocumentoCard({ doc, onValidar, onValidarTodos, onBaixarAutodeclaracao 
     </div>
   );
 }
-

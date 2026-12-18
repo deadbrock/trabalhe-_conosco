@@ -17,13 +17,15 @@ interface SelectProps {
   onChange?: React.ChangeEventHandler<HTMLSelectElement>;
   children: React.ReactNode;
   className?: string;
+  ariaLabel?: string;
 }
 
-export function Select({ value = "", onValueChange, onChange, children, className = "" }: SelectProps) {
+export function Select({ value = "", onValueChange, onChange, children, className = "", ariaLabel }: SelectProps) {
   // Modo nativo: quando onChange é passado, renderiza como <select> nativo
   if (onChange !== undefined) {
     return (
       <select
+        aria-label={ariaLabel}
         value={value}
         onChange={onChange}
         className={`flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 ${className}`}

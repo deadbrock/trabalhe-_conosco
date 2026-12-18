@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useRef } from "react";
 import RHLayout from "@/components/RHLayout";
 import { motion } from "framer-motion";
-import { User, Mail, Phone, Briefcase, Camera, Lock, Save, X, Upload, Trash2, Settings } from "lucide-react";
+import { User, Mail, Phone, Briefcase, Camera, Lock, Save, X, Upload, Trash2, Settings, Info } from "@/components/rh-icons";
 import api from "@/lib/api";
+import { rhDisplayName } from "@/lib/rh-display-name";
 
 type Usuario = {
   id: number;
@@ -44,8 +45,8 @@ export default function ConfiguracoesPage() {
     try {
       const response = await api.get("/perfil");
       const data = response.data;
-      setUsuario(data);
-      setNome(data.nome || "");
+      setUsuario({ ...data, nome: rhDisplayName(data.nome || "") });
+      setNome(rhDisplayName(data.nome || ""));
       setTelefone(data.telefone || "");
       setCargo(data.cargo || "");
     } catch (error: any) {
@@ -54,10 +55,10 @@ export default function ConfiguracoesPage() {
       if (error.response?.status === 401) {
         // Token inválido ou expirado
         localStorage.removeItem("rh_token");
-        alert("❌ Sessão expirada. Faça login novamente.");
+      alert("Sessão expirada. Faça login novamente.");
         window.location.href = "/rh/login";
       } else {
-        alert("❌ Erro ao carregar perfil");
+      alert("Erro ao carregar perfil");
       }
     } finally {
       setLoading(false);
@@ -82,10 +83,10 @@ export default function ConfiguracoesPage() {
         localStorage.setItem("rh_user_name", response.data.nome);
       }
       
-      alert("✅ Perfil atualizado com sucesso!");
+      alert("Perfil atualizado com sucesso!");
     } catch (error: any) {
       console.error("Erro ao salvar perfil:", error);
-      alert(`❌ ${error.response?.data?.error || "Erro ao salvar perfil"}`);
+      alert(error.response?.data?.error || "Erro ao salvar perfil");
     } finally {
       setSalvando(false);
     }
@@ -97,13 +98,13 @@ export default function ConfiguracoesPage() {
 
     // Validar tipo de arquivo
     if (!file.type.startsWith('image/')) {
-      alert("❌ Por favor, selecione uma imagem");
+      alert("Por favor, selecione uma imagem");
       return;
     }
 
     // Validar tamanho (5MB)
     if (file.size > 5 * 1024 * 1024) {
-      alert("❌ A imagem deve ter no máximo 5MB");
+      alert("A imagem deve ter no máximo 5MB");
       return;
     }
 
@@ -120,10 +121,10 @@ export default function ConfiguracoesPage() {
       });
       
       setUsuario(response.data);
-      alert("✅ Foto atualizada com sucesso!");
+      alert("Foto atualizada com sucesso!");
     } catch (error: any) {
       console.error("Erro ao fazer upload:", error);
-      alert(`❌ ${error.response?.data?.error || "Erro ao fazer upload da foto"}`);
+      alert(error.response?.data?.error || "Erro ao fazer upload da foto");
     } finally {
       setUploadando(false);
       if (fileInputRef.current) {
@@ -140,10 +141,10 @@ export default function ConfiguracoesPage() {
     try {
       const response = await api.delete("/perfil/foto");
       setUsuario(response.data);
-      alert("✅ Foto removida com sucesso!");
+      alert("Foto removida com sucesso!");
     } catch (error: any) {
       console.error("Erro ao remover foto:", error);
-      alert(`❌ ${error.response?.data?.error || "Erro ao remover foto"}`);
+      alert(error.response?.data?.error || "Erro ao remover foto");
     } finally {
       setUploadando(false);
     }
@@ -153,12 +154,12 @@ export default function ConfiguracoesPage() {
     e.preventDefault();
     
     if (novaSenha !== confirmarSenha) {
-      alert("❌ As senhas não coincidem");
+      alert("As senhas não coincidem");
       return;
     }
     
     if (novaSenha.length < 6) {
-      alert("❌ A nova senha deve ter pelo menos 6 caracteres");
+      alert("A nova senha deve ter pelo menos 6 caracteres");
       return;
     }
     
@@ -174,10 +175,10 @@ export default function ConfiguracoesPage() {
       setNovaSenha("");
       setConfirmarSenha("");
       
-      alert("✅ Senha alterada com sucesso!");
+      alert("Senha alterada com sucesso!");
     } catch (error: any) {
       console.error("Erro ao alterar senha:", error);
-      alert(`❌ ${error.response?.data?.error || "Erro ao alterar senha"}`);
+      alert(error.response?.data?.error || "Erro ao alterar senha");
     } finally {
       setSalvando(false);
     }
@@ -241,7 +242,7 @@ export default function ConfiguracoesPage() {
                 {usuario?.email}
               </p>
               <p className="text-sm text-gray-500 mt-1">
-                {usuario?.perfil === 'admin' ? '👑 Administrador' : '👤 Usuário RH'}
+                {usuario?.perfil === 'admin' ? 'Administrador' : 'Usuário RH'}
               </p>
             </div>
 
@@ -424,7 +425,7 @@ export default function ConfiguracoesPage() {
               >
                 <div className="bg-blue-50 border-2 border-blue-200 rounded-xl p-4">
                   <p className="text-sm text-blue-800">
-                    <strong>ℹ️ Dica de Segurança:</strong> Use uma senha forte com pelo menos 6 caracteres, incluindo letras e números.
+                    <strong><Info className="inline h-4 w-4 mr-1" /> Dica de Segurança:</strong> Use uma senha forte com pelo menos 6 caracteres, incluindo letras e números.
                   </p>
                 </div>
 
@@ -481,7 +482,7 @@ export default function ConfiguracoesPage() {
                   </div>
                   {novaSenha && confirmarSenha && novaSenha !== confirmarSenha && (
                     <p className="text-xs text-red-600 mt-1">
-                      ❌ As senhas não coincidem
+                    As senhas não coincidem
                     </p>
                   )}
                 </div>
@@ -525,4 +526,3 @@ export default function ConfiguracoesPage() {
     </RHLayout>
   );
 }
-

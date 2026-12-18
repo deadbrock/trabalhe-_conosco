@@ -17,7 +17,7 @@ import {
   Briefcase,
   Download,
   AlertTriangle,
-} from "lucide-react";
+} from "@/components/rh-icons";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sparkles, Palette } from 'lucide-react';
+import { Sparkles, Palette } from '@/components/rh-icons';
 import { useTheme } from '@/context/ThemeContext';
 
 export default function ThemeToggle() {
@@ -69,4 +69,3 @@ export function ThemeToggleCompact() {
     </button>
   );
 }
-

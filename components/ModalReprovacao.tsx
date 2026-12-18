@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, X, UserX } from "lucide-react";
+import { AlertTriangle, X, UserX, Clock } from "@/components/rh-icons";
 
 const MAX_CHARS = 800;
 
@@ -130,7 +130,7 @@ export default function ModalReprovacao({
 
               {/* Data de registro (apenas informativo, gravada pelo servidor) */}
               <div className="rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 flex items-center gap-2 text-xs text-gray-500">
-                <span className="text-gray-400">🕐</span>
+                <Clock className="h-4 w-4 text-gray-400" />
                 Data e hora serão registradas automaticamente no horário de Brasília.
               </div>
             </div>

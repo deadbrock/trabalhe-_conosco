@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Mail, MessageSquare, Save, Power, Clock, Calendar } from 'lucide-react';
+import { Mail, MessageSquare, Save, Power, Clock, Calendar, Settings, Lightbulb, Clipboard, Star, UserCheck, UserX, BarChart2, Bolt } from '@/components/rh-icons';
 import { apiGet, apiPut, apiPatch } from '../lib/api';
 
 interface Template {
@@ -25,34 +25,34 @@ interface Gatilho {
   horario_fim: string;
 }
 
-const EVENTOS_LABELS: Record<string, { icon: string; nome: string; descricao: string }> = {
+const EVENTOS_LABELS: Record<string, { icon: typeof Mail; nome: string; descricao: string }> = {
   inscricao_recebida: {
-    icon: '✅',
+    icon: UserCheck,
     nome: 'Inscrição Recebida',
     descricao: 'Quando um candidato se inscreve em uma vaga'
   },
   status_em_analise: {
-    icon: '📋',
+    icon: Clipboard,
     nome: 'Em Análise',
     descricao: 'Quando o status muda para "Em Análise"'
   },
   status_pre_selecionado: {
-    icon: '⭐',
+    icon: Star,
     nome: 'Pré-Selecionado',
     descricao: 'Quando o candidato é pré-selecionado'
   },
   convite_entrevista: {
-    icon: '🎉',
+    icon: Calendar,
     nome: 'Convite para Entrevista',
     descricao: 'Quando uma entrevista é agendada'
   },
   status_aprovado: {
-    icon: '🎊',
+    icon: UserCheck,
     nome: 'Candidato Aprovado',
     descricao: 'Quando o candidato é aprovado'
   },
   status_reprovado: {
-    icon: '💼',
+    icon: UserX,
     nome: 'Candidato Reprovado',
     descricao: 'Quando o candidato é reprovado'
   }
@@ -152,7 +152,7 @@ export default function ConfiguracaoGatilhos() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="text-2xl font-bold text-gray-900">⚙️ Configuração de Gatilhos Automáticos</h2>
+        <h2 className="flex items-center gap-2 text-2xl font-bold text-gray-900"><Settings className="h-6 w-6" /> Configuração de Gatilhos Automáticos</h2>
         <p className="text-gray-600 mt-1">
           Configure quando e como enviar comunicações automáticas aos candidatos
         </p>
@@ -161,7 +161,7 @@ export default function ConfiguracaoGatilhos() {
       {/* Info Box */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <div className="flex items-start gap-3">
-          <div className="text-2xl">💡</div>
+          <Lightbulb className="h-6 w-6 shrink-0 text-blue-800" />
           <div className="flex-1">
             <h3 className="font-semibold text-blue-900 mb-1">Como funcionam os gatilhos?</h3>
             <p className="text-sm text-blue-800">
@@ -177,18 +177,19 @@ export default function ConfiguracaoGatilhos() {
       <div className="space-y-4">
         {gatilhos.map((gatilho) => {
           const eventoInfo = EVENTOS_LABELS[gatilho.evento] || { 
-            icon: '⚙️', 
+            icon: Settings,
             nome: gatilho.evento,
             descricao: gatilho.descricao 
           };
 
+          const EventoIcon = eventoInfo.icon;
           return (
             <div key={gatilho.id} className="bg-white rounded-lg shadow-sm border-2 border-gray-200">
               <div className="p-6">
                 {/* Header do Gatilho */}
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
-                    <div className="text-3xl">{eventoInfo.icon}</div>
+                    <EventoIcon className="h-7 w-7 text-primary" />
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900">{eventoInfo.nome}</h3>
                       <p className="text-sm text-gray-600">{eventoInfo.descricao}</p>
@@ -212,7 +213,7 @@ export default function ConfiguracaoGatilhos() {
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2">
                         <Mail className="w-5 h-5 text-blue-600" />
-                        <span className="font-semibold text-gray-900">📧 Email</span>
+                        <span className="font-semibold text-gray-900">Email</span>
                       </div>
                       <button
                         onClick={() => handleToggleEmail(gatilho.evento)}
@@ -252,7 +253,7 @@ export default function ConfiguracaoGatilhos() {
                     <div className="flex items-center justify-between mb-4">
                       <div className="flex items-center gap-2">
                         <MessageSquare className="w-5 h-5 text-green-600" />
-                        <span className="font-semibold text-gray-900">💬 WhatsApp</span>
+                        <span className="font-semibold text-gray-900">WhatsApp</span>
                       </div>
                       <button
                         onClick={() => handleToggleWhatsApp(gatilho.evento)}
@@ -374,24 +375,24 @@ export default function ConfiguracaoGatilhos() {
 
       {/* Resumo */}
       <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-6 border border-purple-200">
-        <h3 className="font-semibold text-gray-900 mb-4">📊 Resumo das Configurações</h3>
+        <h3 className="flex items-center gap-2 font-semibold text-gray-900 mb-4"><BarChart2 className="h-5 w-5" /> Resumo das Configurações</h3>
         <div className="grid md:grid-cols-3 gap-4 text-sm">
           <div className="bg-white rounded-lg p-3">
-            <div className="text-2xl mb-2">📧</div>
+            <Mail className="h-6 w-6 mb-2 text-blue-600" />
             <div className="font-semibold text-gray-900">
               {gatilhos.filter(g => g.email_ativo).length} de {gatilhos.length}
             </div>
             <div className="text-gray-600">Gatilhos com email ativo</div>
           </div>
           <div className="bg-white rounded-lg p-3">
-            <div className="text-2xl mb-2">💬</div>
+            <MessageSquare className="h-6 w-6 mb-2 text-green-600" />
             <div className="font-semibold text-gray-900">
               {gatilhos.filter(g => g.whatsapp_ativo).length} de {gatilhos.length}
             </div>
             <div className="text-gray-600">Gatilhos com WhatsApp ativo</div>
           </div>
           <div className="bg-white rounded-lg p-3">
-            <div className="text-2xl mb-2">⚡</div>
+            <Bolt className="h-6 w-6 mb-2 text-primary" />
             <div className="font-semibold text-gray-900">
               {gatilhos.filter(g => g.email_ativo || g.whatsapp_ativo).length} de {gatilhos.length}
             </div>
@@ -402,4 +403,3 @@ export default function ConfiguracaoGatilhos() {
     </div>
   );
 }
-

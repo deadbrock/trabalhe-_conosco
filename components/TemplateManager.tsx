@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Mail, MessageSquare, Edit2, Copy, Trash2, Eye, Power, Plus, Search } from 'lucide-react';
+import { Mail, MessageSquare, Edit2, Copy, Trash2, Eye, Power, Plus, Search } from '@/components/rh-icons';
 import { apiGet, apiDelete, apiPost, apiPatch } from '../lib/api';
 
 interface Template {
@@ -125,7 +125,7 @@ export default function TemplateManager({ onEdit, onNew }: TemplateManagerProps)
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">📬 Templates de Comunicação</h2>
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-gray-900"><Mail className="h-6 w-6" /> Templates de Comunicação</h2>
           <p className="text-gray-600 mt-1">Gerencie templates de Email e WhatsApp</p>
         </div>
         <button
@@ -161,8 +161,8 @@ export default function TemplateManager({ onEdit, onNew }: TemplateManagerProps)
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
           >
             <option value="all">Todos os tipos</option>
-            <option value="email">📧 Email</option>
-            <option value="whatsapp">💬 WhatsApp</option>
+            <option value="email">Email</option>
+            <option value="whatsapp">WhatsApp</option>
           </select>
 
           {/* Filtro Status */}
@@ -172,24 +172,24 @@ export default function TemplateManager({ onEdit, onNew }: TemplateManagerProps)
             className="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
           >
             <option value="all">Todos os status</option>
-            <option value="ativo">✅ Ativos</option>
-            <option value="inativo">❌ Inativos</option>
+            <option value="ativo">Ativos</option>
+            <option value="inativo">Inativos</option>
           </select>
         </div>
 
         <div className="flex items-center gap-4 text-sm text-gray-600">
           <span>Total: <strong>{templatesFiltrados.length}</strong> templates</span>
           <span>•</span>
-          <span>📧 Email: <strong>{templatesFiltrados.filter(t => t.tipo === 'email').length}</strong></span>
+          <span>Email: <strong>{templatesFiltrados.filter(t => t.tipo === 'email').length}</strong></span>
           <span>•</span>
-          <span>💬 WhatsApp: <strong>{templatesFiltrados.filter(t => t.tipo === 'whatsapp').length}</strong></span>
+          <span>WhatsApp: <strong>{templatesFiltrados.filter(t => t.tipo === 'whatsapp').length}</strong></span>
         </div>
       </div>
 
       {/* Lista de Templates */}
       {templatesFiltrados.length === 0 ? (
         <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-          <div className="text-6xl mb-4">📭</div>
+          <Mail className="h-12 w-12 mx-auto mb-4 text-gray-400" />
           <h3 className="text-xl font-semibold text-gray-900 mb-2">Nenhum template encontrado</h3>
           <p className="text-gray-600 mb-6">
             {busca ? 'Tente ajustar os filtros de busca' : 'Comece criando seu primeiro template!'}
@@ -342,7 +342,7 @@ export default function TemplateManager({ onEdit, onNew }: TemplateManagerProps)
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[80vh] overflow-hidden flex flex-col">
             <div className="p-6 border-b border-gray-200">
               <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold text-gray-900">👁️ Preview do Template</h3>
+                <h3 className="flex items-center gap-2 text-xl font-bold text-gray-900"><Eye className="h-5 w-5" /> Preview do Template</h3>
                 <button
                   onClick={() => setTemplatePreview(null)}
                   className="text-gray-400 hover:text-gray-600 transition-colors"
@@ -396,4 +396,3 @@ export default function TemplateManager({ onEdit, onNew }: TemplateManagerProps)
     </div>
   );
 }
-

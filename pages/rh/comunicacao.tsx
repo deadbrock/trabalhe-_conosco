@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, FileText, Settings, BarChart3, History } from 'lucide-react';
+import { Mail, FileText, Settings, BarChart3, History } from '@/components/rh-icons';
 import RHLayout from '../../components/RHLayout';
 import TemplateManager from '../../components/TemplateManager';
 import TemplateEditor from '../../components/TemplateEditor';
@@ -164,4 +164,3 @@ export default function ComunicacaoPage() {
     </RHLayout>
   );
 }
-

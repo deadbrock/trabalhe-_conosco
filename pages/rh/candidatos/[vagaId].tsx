@@ -4,7 +4,7 @@ import { useRouter } from "next/router";
 import { apiGet, apiPut, getApiBase } from "@/lib/api";
 import { motion } from "framer-motion";
 import RHLayout from "@/components/RHLayout";
-import { ArrowLeft, Mail, Phone, FileText, Calendar, MessageCircle, ExternalLink, Download } from "lucide-react";
+import { ArrowLeft, Mail, Phone, FileText, Calendar, MessageCircle, ExternalLink, Download } from "@/components/rh-icons";
 import Link from "next/link";
 import ModalReprovacao from "@/components/ModalReprovacao";
 

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Bell, X, Check, Trash2, MailOpen } from 'lucide-react';
+import { Bell, X, Check, Trash2, MailOpen, Users, ArrowRight, MessageCircle, Tag, Calendar, Star, CheckCircle, XCircle } from '@/components/rh-icons';
 import { apiGet, apiPut, apiDelete } from '@/lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -18,6 +18,22 @@ type NotificacoesResponse = {
   notificacoes: Notificacao[];
   nao_lidas: number;
 };
+
+const notificationIcons: Record<string, typeof Bell> = {
+  novo_candidato: Users,
+  status_alterado: ArrowRight,
+  novo_comentario: MessageCircle,
+  nova_tag: Tag,
+  agendamento: Calendar,
+  avaliacao: Star,
+  aprovado: CheckCircle,
+  reprovado: XCircle,
+};
+
+function NotificationTypeIcon({ tipo }: { tipo: string }) {
+  const Icon = notificationIcons[tipo] || Bell;
+  return <Icon className="h-5 w-5" />;
+}
 
 export default function NotificationCenter() {
   const [isOpen, setIsOpen] = useState(false);
@@ -73,20 +89,6 @@ export default function NotificationCenter() {
     } catch (error) {
       console.error('Erro ao excluir notificação:', error);
     }
-  };
-
-  const getTipoIcone = (tipo: string) => {
-    const icons: Record<string, string> = {
-      novo_candidato: '🆕',
-      status_alterado: '🔄',
-      novo_comentario: '💬',
-      nova_tag: '🏷️',
-      agendamento: '📅',
-      avaliacao: '⭐',
-      aprovado: '✅',
-      reprovado: '❌'
-    };
-    return icons[tipo] || '🔔';
   };
 
   const getTipoColor = (tipo: string) => {
@@ -225,7 +227,7 @@ export default function NotificationCenter() {
                         <div className="flex items-start gap-3">
                           {/* Ícone */}
                           <div className={`w-10 h-10 rounded-full flex items-center justify-center text-lg ${getTipoColor(notif.tipo)}`}>
-                            {getTipoIcone(notif.tipo)}
+                            <NotificationTypeIcon tipo={notif.tipo} />
                           </div>
 
                           {/* Conteúdo */}
@@ -286,4 +288,3 @@ export default function NotificationCenter() {
     </div>
   );
 }
-

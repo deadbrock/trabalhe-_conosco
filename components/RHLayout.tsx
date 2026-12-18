@@ -1,275 +1,202 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/router";
-import { 
-  LayoutDashboard, 
-  Briefcase, 
-  Users, 
-  LogOut, 
-  Menu, 
-  X, 
+import {
+  BarChart2,
+  Briefcase,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  MessageCircle,
+  Settings,
+  Shield,
   Star,
   UserX,
-  MessageCircle, 
-  Shield, 
-  FileText, 
-  ChevronDown,
-  Bell,
-  Settings,
-  BarChart2
-} from "lucide-react";
+  Users,
+  X,
+} from "@/components/rh-icons";
+import { useTheme } from "@/context/ThemeContext";
 import { ThemeToggleCompact } from "./ThemeToggle";
 import NotificationCenter from "./NotificationCenter";
 
+const navigation = [
+  {
+    label: "Visão geral",
+    links: [
+      { href: "/rh", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/rh/vagas", label: "Vagas", icon: Briefcase },
+    ],
+  },
+  {
+    label: "Pessoas",
+    links: [
+      { href: "/rh/candidatos", label: "Candidatos", icon: Users },
+      { href: "/rh/candidatos/reprovados", label: "Reprovados", icon: UserX },
+      { href: "/rh/banco-talentos", label: "Banco de talentos", icon: Star },
+      { href: "/rh/documentos", label: "Documentos", icon: FileText },
+    ],
+  },
+  {
+    label: "Ferramentas",
+    links: [
+      { href: "/rh/comunicacao", label: "Comunicação", icon: MessageCircle },
+      { href: "/rh/lgpd-solicitacoes", label: "LGPD", icon: Shield },
+      { href: "/rh/estatisticas", label: "Estatísticas", icon: BarChart2 },
+      { href: "/rh/configuracoes", label: "Configurações", icon: Settings },
+    ],
+  },
+];
+
 export default function RHLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const { isFeminine } = useTheme();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [isDecember, setIsDecember] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("rh_token");
-    if (!token) {
-      router.push("/rh/login");
+    setIsDecember(new Date().getMonth() === 11);
+    if (!localStorage.getItem("rh_token")) {
+      router.replace("/rh/login");
     } else {
       setIsAuthenticated(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    closeButton.current?.focus();
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        menuButton.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onEscape);
+    return () => window.removeEventListener("keydown", onEscape);
+  }, [isMobileMenuOpen]);
+
+  const closeMenu = () => setIsMobileMenuOpen(false);
   const handleLogout = () => {
     localStorage.removeItem("rh_token");
     router.push("/rh/login");
   };
 
-  if (!isAuthenticated) {
-    return null;
-  }
+  if (!isAuthenticated) return null;
 
-  const menuItems = [
-    { href: "/rh", icon: LayoutDashboard, label: "Dashboard" },
-    { href: "/rh/vagas", icon: Briefcase, label: "Vagas" },
-    { 
-      label: "Candidatos", 
-      icon: Users, 
-      submenu: [
-        { href: "/rh/candidatos", icon: Users, label: "Candidatos" },
-        { href: "/rh/candidatos/reprovados", icon: UserX, label: "Reprovados" },
-        { href: "/rh/banco-talentos", icon: Star, label: "Banco de Talentos" },
-        { href: "/rh/documentos", icon: FileText, label: "Documentos" },
-      ]
-    },
-    { 
-      label: "Comunicação", 
-      icon: MessageCircle, 
-      submenu: [
-        { href: "/rh/comunicacao", icon: MessageCircle, label: "Comunicação" },
-        { href: "/rh/lgpd-solicitacoes", icon: Shield, label: "LGPD" },
-      ]
-    },
-    { href: "/rh/estatisticas", icon: BarChart2, label: "Estatísticas" },
-    { href: "/rh/configuracoes", icon: Settings, label: "Configurações" },
-  ];
+  const currentLink = navigation.flatMap((group) => group.links).find((link) => {
+    if (router.pathname === link.href) return true;
+    return link.href === "/rh/candidatos" &&
+      router.pathname.startsWith("/rh/candidatos/") &&
+      router.pathname !== "/rh/candidatos/reprovados";
+  });
+  const currentPage = currentLink?.label ?? "Painel RH";
 
   return (
-    <div className="rh-panel">
-      
-      {/* Navbar Premium */}
-      <header className="rh-navbar">
-        <div className="rh-navbar-content">
-          
-          {/* Mobile Menu Button */}
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden rh-btn-ghost rh-btn-icon"
-          >
-            {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 flex-shrink-0">
-            {menuItems.map((item, index) => {
-              // Se tem submenu, renderiza dropdown
-              if ('submenu' in item && item.submenu) {
-                const isOpen = openDropdown === item.label;
-                return (
-                  <div key={index} className="relative">
-                    <button
-                      onClick={() => setOpenDropdown(isOpen ? null : item.label)}
-                      className="rh-nav-item"
-                    >
-                      <item.icon size={18} />
-                      {item.label}
-                      <ChevronDown 
-                        size={16} 
-                        className={`transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                      />
-                    </button>
-                    
-                    {isOpen && (
-                      <>
-                        <div 
-                          className="fixed inset-0 z-10" 
-                          onClick={() => setOpenDropdown(null)}
-                        />
-                        <div className="rh-dropdown" style={{ top: '100%', marginTop: '0.5rem' }}>
-                          {item.submenu.map((subItem, subIndex) => (
-                            <Link 
-                              key={subIndex} 
-                              href={subItem.href}
-                              className="rh-dropdown-item"
-                              onClick={() => setOpenDropdown(null)}
-                            >
-                              <subItem.icon size={18} />
-                              {subItem.label}
-                            </Link>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                  </div>
-                );
-              }
-              
-              // Item simples
-              return (
-                <Link 
-                  key={index} 
-                  href={item.href}
-                  className={`rh-nav-item ${router.pathname === item.href ? 'active' : ''}`}
-                >
-                  <item.icon size={18} />
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Right Actions */}
-          <div className="hidden md:flex items-center gap-2 flex-shrink-0">
-            <ThemeToggleCompact />
-            <NotificationCenter />
-            <button 
-              onClick={handleLogout}
-              className="rh-btn-ghost rh-btn-icon"
-              title="Sair"
-            >
-              <LogOut size={20} />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Menu */}
+    <div className={`rh-panel rh-workspace ${isDecember && !isFeminine ? "rh-seasonal" : ""}`}>
       {isMobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm" onClick={() => setIsMobileMenuOpen(false)}>
-          <div 
-            className="absolute right-0 top-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Mobile Header */}
-            <div className="flex items-center justify-between p-6 border-b border-slate-200">
-              <div className="flex items-center gap-3">
-                <div className="rh-nav-icon">A</div>
-                <div>
-                  <div className="font-bold text-slate-900">Astron</div>
-                  <div className="text-xs text-slate-500">Gestão de Talentos</div>
-                </div>
-              </div>
-              <button onClick={() => setIsMobileMenuOpen(false)} className="rh-btn-ghost rh-btn-icon">
-                <X size={24} />
-              </button>
-            </div>
+        <button
+          type="button"
+          className="rh-sidebar-backdrop"
+          aria-label="Fechar navegação"
+          onClick={closeMenu}
+        />
+      )}
 
-            {/* Mobile Menu Items */}
-            <nav className="p-4 space-y-2">
-              {menuItems.map((item, index) => {
-                if ('submenu' in item && item.submenu) {
-                  const isOpen = openDropdown === item.label;
-                  return (
-                    <div key={index}>
-                      <button
-                        onClick={() => setOpenDropdown(isOpen ? null : item.label)}
-                        className="w-full rh-nav-item justify-between"
-                      >
-                        <div className="flex items-center gap-3">
-                          <item.icon size={20} />
-                          {item.label}
-                        </div>
-                        <ChevronDown 
-                          size={16} 
-                          className={`transition-transform ${isOpen ? 'rotate-180' : ''}`}
-                        />
-                      </button>
-                      {isOpen && (
-                        <div className="ml-8 mt-2 space-y-1">
-                          {item.submenu.map((subItem, subIndex) => (
-                            <Link
-                              key={subIndex}
-                              href={subItem.href}
-                              className="flex items-center gap-3 px-4 py-2 text-sm text-slate-600 hover:text-blue-600 hover:bg-slate-50 rounded-lg transition-colors"
-                              onClick={() => setIsMobileMenuOpen(false)}
-                            >
-                              <subItem.icon size={16} />
-                              {subItem.label}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                }
-                
+      <aside id="rh-sidebar" className={`rh-sidebar ${isMobileMenuOpen ? "is-open" : ""}`} aria-label="Navegação do painel RH">
+        <div className="rh-sidebar-heading">
+          <Link href="/rh" className="rh-sidebar-brand" onClick={closeMenu}>
+            <Image src="/fg-logo.jpg" alt="" width={46} height={46} className="rh-brand-mark" />
+            <span>
+              <strong>Trabalhe Conosco</strong>
+              <small>Gestão de talentos</small>
+            </span>
+          </Link>
+          <button
+            ref={closeButton}
+            type="button"
+            className="rh-sidebar-close"
+            onClick={closeMenu}
+            aria-label="Fechar menu"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <nav className="rh-sidebar-nav" aria-label="Seções do painel">
+          {navigation.map((group) => (
+            <div className="rh-nav-group" key={group.label}>
+              <span className="rh-nav-group-label">{group.label}</span>
+              {group.links.map((link) => {
+                const active = currentLink?.href === link.href;
                 return (
                   <Link
-                    key={index}
-                    href={item.href}
-                    className={`w-full rh-nav-item ${router.pathname === item.href ? 'active' : ''}`}
-                    onClick={() => setIsMobileMenuOpen(false)}
+                    key={link.href}
+                    href={link.href}
+                    onClick={closeMenu}
+                    className={`rh-sidebar-link ${active ? "is-active" : ""}`}
+                    aria-current={active ? "page" : undefined}
                   >
-                    <item.icon size={20} />
-                    {item.label}
+                    <link.icon size={18} strokeWidth={1.8} aria-hidden="true" />
+                    <span>{link.label}</span>
                   </Link>
                 );
               })}
-              
-              <div className="pt-4 border-t border-slate-200 space-y-2">
-                <button 
-                  onClick={handleLogout}
-                  className="w-full rh-btn-danger"
-                >
-                  <LogOut size={20} />
-                  Sair
-                </button>
-              </div>
-            </nav>
-          </div>
-        </div>
-      )}
-
-      {/* Main Content */}
-      <main className="rh-container">
-        {children}
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-slate-200 bg-white mt-12">
-        <div className="rh-container">
-          <div className="py-6 flex items-center justify-center gap-4 text-sm text-slate-500">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-red-700 flex items-center justify-center text-white font-bold text-sm">
-                A
-              </div>
-              <div className="leading-tight text-left">
-                <div className="text-sm font-bold text-slate-900">Astron</div>
-                <div className="text-xs text-slate-500">Sistema de Gestão de Talentos</div>
-              </div>
             </div>
-            <span className="text-slate-300">•</span>
-            <div>© {new Date().getFullYear()} Aestron</div>
-          </div>
+          ))}
+        </nav>
+
+        <div className="rh-sidebar-bottom">
+          {isDecember && !isFeminine && (
+            <div className="rh-holiday-note">
+              <span>DEZEMBRO NO RH</span>
+              <p>Boas festas e bons encontros.</p>
+            </div>
+          )}
+          <button type="button" className="rh-sidebar-logout" onClick={handleLogout}>
+            <LogOut size={18} aria-hidden="true" />
+            Sair do painel
+          </button>
         </div>
-      </footer>
+      </aside>
+
+      <div className="rh-main-column">
+        <header className="rh-topbar">
+          <div className="rh-topbar-leading">
+            <button
+              ref={menuButton}
+              type="button"
+              className="rh-menu-toggle"
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Abrir menu"
+              aria-controls="rh-sidebar"
+              aria-expanded={isMobileMenuOpen}
+            >
+              <Menu size={21} />
+            </button>
+            <div className="rh-topbar-location">
+              <span>PAINEL DE RECRUTAMENTO</span>
+              <strong>{currentPage}</strong>
+            </div>
+          </div>
+          <div className="rh-topbar-actions">
+            <span className="rh-topbar-team">Equipe RH</span>
+            <ThemeToggleCompact />
+            <NotificationCenter />
+          </div>
+        </header>
+
+        <main className="rh-container rh-workspace-content">{children}</main>
+        <footer className="rh-workspace-footer">
+          <span>FG Services · Gestão de talentos</span>
+          <span>© {new Date().getFullYear()} Aestron</span>
+        </footer>
+      </div>
     </div>
   );
 }

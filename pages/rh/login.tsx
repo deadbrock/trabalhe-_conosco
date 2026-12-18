@@ -1,283 +1,202 @@
 import React, { useEffect, useId, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
-import { Mail, Lock } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail } from "@/components/rh-icons";
+import LoginSuccessTransition from "@/components/LoginSuccessTransition";
 import { apiPost } from "@/lib/api";
-import { motion } from "framer-motion";
-import ChristmasAnimation from "@/components/ChristmasAnimation";
+import { rhDisplayName } from "@/lib/rh-display-name";
 
-type InputWithIconProps = {
+type LoginFieldProps = {
   id: string;
   label: string;
   type: "email" | "password";
   value: string;
   onChange: (value: string) => void;
-  placeholder?: string;
-  autoComplete?: string;
-  required?: boolean;
+  autoComplete: string;
+  errorId?: string;
   Icon: React.ComponentType<{ className?: string }>;
 };
 
-function InputWithIcon({
-  id,
-  label,
-  type,
-  value,
-  onChange,
-  placeholder,
-  autoComplete,
-  required,
-  Icon,
-}: InputWithIconProps) {
+function LoginField({ id, label, type, value, onChange, autoComplete, errorId, Icon }: LoginFieldProps) {
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const isPassword = type === "password";
+
   return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="block text-sm font-medium text-white/90">
-        {label}
-      </label>
-      <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/60">
-          <Icon className="h-5 w-5" />
-        </span>
+    <div className="rh-login-field">
+      <label htmlFor={id}>{label}</label>
+      <div className="rh-login-input-wrap">
+        <Icon className="rh-login-field-icon" />
         <input
           id={id}
-          aria-label={label}
-          type={type}
+          type={isPassword && passwordVisible ? "text" : type}
           value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={placeholder}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={isPassword ? "Sua senha" : "seu@email.com"}
           autoComplete={autoComplete}
-          required={required}
-          className="h-12 w-full rounded-[14px] border border-white/20 bg-black/20 pl-11 pr-4 text-white placeholder:text-white/45 outline-none transition
-                     focus-visible:ring-2 focus-visible:ring-white/40 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent
-                     focus:border-white/35"
+          required
+          aria-invalid={Boolean(errorId)}
+          aria-describedby={errorId}
         />
+        {isPassword && (
+          <button
+            type="button"
+            className="rh-login-password-toggle"
+            onClick={() => setPasswordVisible(!passwordVisible)}
+            aria-label={passwordVisible ? "Ocultar senha" : "Mostrar senha"}
+            aria-pressed={passwordVisible}
+          >
+            {passwordVisible ? <EyeOff size={19} /> : <Eye size={19} />}
+          </button>
+        )}
       </div>
     </div>
-  );
-}
-
-function LoginHeader() {
-  const hoje = new Date();
-  const isDezembro = hoje.getMonth() === 11;
-
-  return (
-    <div className="flex flex-col items-center text-center pt-2">
-      <h1 className="text-3xl sm:text-[2rem] font-bold tracking-tight text-white [text-shadow:0_1px_24px_rgba(0,0,0,0.35)]">
-        Trabalhe Conosco
-      </h1>
-      <p className="mt-3 text-sm sm:text-base text-white/85 max-w-sm leading-relaxed">
-        Painel de gestão de talentos — acesso restrito ao RH
-      </p>
-      
-      {/* Mensagem sutil de Natal apenas em dezembro */}
-      {isDezembro && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="mt-3 px-4 py-2 rounded-full bg-gradient-to-r from-red-500/20 to-green-500/20 border border-white/10"
-        >
-          <p className="text-xs text-white/80 text-center leading-relaxed">
-            Natal é tempo de renovar, agradecer e planejar o futuro.
-            <br />
-            <span className="font-semibold">Boas Festas!</span>
-          </p>
-        </motion.div>
-      )}
-    </div>
-  );
-}
-
-function BackgroundWrapper({ children }: { children: React.ReactNode }) {
-  return (
-    <section className="relative min-h-screen overflow-hidden bg-[#1a0a12]">
-      {/* Gradiente principal vermelho → azul */}
-      <div
-        className="absolute inset-0 bg-gradient-to-br from-[#a2122a] via-[#5c1a3d] to-[#354a80]"
-        aria-hidden
-      />
-      <div
-        className="absolute inset-0 bg-gradient-to-tl from-[#354a80]/90 via-transparent to-[#c41e3a]/40"
-        aria-hidden
-      />
-      {/* Malha suave */}
-      <div
-        className="absolute inset-0 opacity-[0.15] mix-blend-overlay"
-        style={{
-          backgroundImage: `radial-gradient(circle at 20% 30%, white 0.5px, transparent 0.6px)`,
-          backgroundSize: "24px 24px",
-        }}
-        aria-hidden
-      />
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-32 top-1/4 h-[420px] w-[420px] rounded-full bg-[#a2122a]/35 blur-[100px]" />
-        <div className="absolute -right-24 bottom-1/4 h-[380px] w-[380px] rounded-full bg-[#354a80]/45 blur-[90px]" />
-      </div>
-
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl items-center justify-center px-4 py-12">
-        {children}
-      </div>
-    </section>
   );
 }
 
 export default function LoginPage() {
   const router = useRouter();
+  const reduceMotion = useReducedMotion();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
-  const [showChristmas, setShowChristmas] = useState(false);
+  const [showTransition, setShowTransition] = useState(false);
   const [userName, setUserName] = useState("");
   const errorId = useId();
 
   useEffect(() => {
-    if (router.query.expired === "true") setSessionExpired(true);
+    setSessionExpired(router.query.expired === "true");
   }, [router.query.expired]);
 
-  const onSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setError(null);
     setLoading(true);
     try {
       const data = await apiPost<{ token: string; usuario?: { nome: string } }>("/auth/login", { email, senha });
       localStorage.setItem("rh_token", data.token);
-      
-      // Extrair nome do usuário do email ou da resposta
-      const nome = data.usuario?.nome || email.split('@')[0];
-      setUserName(nome);
-      
-      // Mostrar animação natalina antes de redirecionar
-      setShowChristmas(true);
+      const name = rhDisplayName(data.usuario?.nome || email.split("@")[0]);
+      localStorage.setItem("rh_user_name", name);
+      setUserName(name);
+      setShowTransition(true);
     } catch (err) {
       console.error("Erro de login:", err);
-      setError("Credenciais inválidas. Verifique seu email e senha.");
+      setError("Credenciais inválidas. Verifique seu e-mail e senha.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCloseChristmas = () => {
-    setShowChristmas(false);
+  const handleCloseTransition = () => {
+    setShowTransition(false);
     router.push("/rh");
   };
 
   return (
-    <>
-      {/* Animação de Natal após login */}
-      {showChristmas && (
-        <ChristmasAnimation 
-          userName={userName} 
-          onClose={handleCloseChristmas}
-        />
+    <main className="rh-login">
+      {showTransition && (
+        <LoginSuccessTransition userName={userName} onClose={handleCloseTransition} />
       )}
 
-      <BackgroundWrapper>
-        <div className="w-full max-w-[460px]">
-          {/* Card (glassmorphism) */}
-          <motion.div
-            initial={{ scale: 0.96, opacity: 0, y: 12 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="relative overflow-hidden rounded-[28px] border border-white/25 bg-white/[0.12] p-8 shadow-[0_24px_80px_rgba(0,0,0,0.35)] backdrop-blur-2xl sm:p-10"
-            role="region"
-            aria-label="Login Trabalhe Conosco"
-          >
-            <div
-              className="pointer-events-none absolute left-0 right-0 top-0 h-[3px] bg-gradient-to-r from-[#ff8a8a] via-white/85 to-[#8fb4e8]"
-              aria-hidden
-            />
-          <LoginHeader />
+      <aside className="rh-login-story" aria-label="Trabalhe Conosco FG Services">
+        <div className="rh-login-story-brand">
+          <Image src="/fg-logo.jpg" alt="" width={54} height={54} priority />
+          <div><strong>FG Services</strong><span>Trabalhe Conosco</span></div>
+        </div>
 
-          <form onSubmit={onSubmit} className="relative mt-8 space-y-5" aria-describedby={error ? errorId : undefined}>
-            <InputWithIcon
+        <motion.div
+          className="rh-login-story-main"
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <span className="rh-login-story-kicker">AMBIENTE DE TRABALHO · RH</span>
+          <h2>Boas decisões começam com boas pessoas.</h2>
+          <p>Um lugar para acompanhar oportunidades, candidaturas e cada etapa da seleção.</p>
+        </motion.div>
+
+        <div className="rh-login-story-footer">
+          <span>GESTÃO DE TALENTOS</span>
+          <span>FG SERVICES <i aria-hidden="true" /> {new Date().getFullYear()}</span>
+        </div>
+      </aside>
+
+      <section className="rh-login-main" aria-labelledby="rh-login-title">
+        <div className="rh-login-main-top">
+          <div className="rh-login-mobile-brand">
+            <Image src="/fg-logo.jpg" alt="" width={42} height={42} priority />
+            <strong>FG Services</strong>
+          </div>
+          <Link href="/" className="rh-login-back">
+            <ArrowLeft size={17} /> Voltar ao site
+          </Link>
+        </div>
+
+        <motion.div
+          className="rh-login-form-area"
+          initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: reduceMotion ? 0 : 0.1 }}
+        >
+          <div className="rh-login-heading">
+            <span className="rh-login-eyebrow">ACESSO RESTRITO / EQUIPE RH</span>
+            <h1 id="rh-login-title">Acesse o painel.</h1>
+            <p>Entre com suas credenciais para continuar seu trabalho.</p>
+          </div>
+
+          <form onSubmit={onSubmit} className="rh-login-form" aria-busy={loading}>
+            <LoginField
               id="rh-email"
               label="E-mail"
               type="email"
               value={email}
               onChange={setEmail}
-              placeholder="seu@email.com"
               autoComplete="email"
-              required
+              errorId={error ? errorId : undefined}
               Icon={Mail}
             />
-
-            <InputWithIcon
+            <LoginField
               id="rh-senha"
               label="Senha"
               type="password"
               value={senha}
               onChange={setSenha}
-              placeholder="••••••••"
               autoComplete="current-password"
-              required
+              errorId={error ? errorId : undefined}
               Icon={Lock}
             />
 
             {sessionExpired && (
-              <div className="rounded-[14px] border border-amber-200/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
-                Sua sessão expirou. Por favor, faça login novamente.
-              </div>
+              <p className="rh-login-message rh-login-session" role="status">
+                Sua sessão expirou. Faça login novamente para continuar.
+              </p>
             )}
-
             {error && (
-              <div
-                id={errorId}
-                className="rounded-[14px] border border-red-200/25 bg-red-500/10 px-4 py-3 text-sm text-red-100"
-                role="alert"
-              >
-                {error}
-              </div>
+              <p className="rh-login-message rh-login-error" id={errorId} role="alert">{error}</p>
             )}
 
-            <motion.button
-              type="submit"
-              disabled={loading}
-              whileHover={{ scale: 1.01 }}
-              whileTap={{ scale: 0.99 }}
-              className="group relative h-[52px] w-full overflow-hidden rounded-[14px] bg-gradient-to-r from-[#a2122a] to-[#354a80] font-semibold text-white shadow-lg shadow-black/20 transition
-                         hover:-translate-y-px hover:shadow-xl hover:brightness-[1.05] active:translate-y-0
-                         disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:brightness-100"
-              aria-label="Entrar no painel Trabalhe Conosco"
+            <button type="submit" disabled={loading} className="rh-login-submit">
+              <span>{loading ? "Entrando..." : "Entrar no painel"}</span>
+              <ArrowRight size={19} />
+            </button>
+
+            <a
+              href="mailto:suporte@fgservices.com.br?subject=Esqueci%20minha%20senha%20-%20Trabalhe%20Conosco%20RH"
+              className="rh-login-help"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent translate-x-[-200%] transition-transform duration-1000 group-hover:translate-x-[200%]" />
-              
-              <span className="relative z-10">
-                {loading ? "Entrando..." : "Entrar"}
-              </span>
-            </motion.button>
-
-            <div className="text-center">
-              {/* Personalize aqui: email/URL de suporte */}
-              <a
-                href="mailto:suporte@fgservices.com.br?subject=Esqueci%20minha%20senha%20-%20Trabalhe%20Conosco%20RH"
-                className="text-sm text-white/85 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              >
-                Esqueci minha senha
-              </a>
-            </div>
-
-            <div className="pt-1 text-center">
-              <Link
-                href="/"
-                className="text-xs text-white/70 transition hover:text-white
-                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
-              >
-                Voltar ao site
-              </Link>
-            </div>
+              Esqueci minha senha
+            </a>
           </form>
-          </motion.div>
+        </motion.div>
 
-          {/* Rodapé */}
-          <footer className="mt-6 text-center">
-            <p className="text-xs text-white/75">
-              © {new Date().getFullYear()} Trabalhe Conosco — painel RH
-            </p>
-          </footer>
-        </div>
-      </BackgroundWrapper>
-    </>
+        <footer className="rh-login-main-footer">
+          <span>Trabalhe Conosco · FG Services</span>
+          <span>Área exclusiva para a equipe RH.</span>
+        </footer>
+      </section>
+    </main>
   );
 }

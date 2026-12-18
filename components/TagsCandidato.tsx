@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Tag, Plus, X } from 'lucide-react';
+import { Tag, Plus, X } from '@/components/rh-icons';
 import { apiGet, apiPost, apiDelete } from '@/lib/api';
 import { TagsSkeleton } from './Skeleton';
 
@@ -165,4 +165,3 @@ export default function TagsCandidato({ candidatoId, readOnly = false }: TagsCan
     </div>
   );
 }
-

@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from "react";
 import { apiGet } from "@/lib/api";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import RHLayout from "@/components/RHLayout";
 import WelcomeAnimation from "@/components/WelcomeAnimation";
-import { Briefcase, Users, TrendingUp, UserCheck, Mail, Phone, Calendar, ExternalLink, LayoutDashboard } from "lucide-react";
+import { Briefcase, Users, TrendingUp, Mail, Phone, Calendar, LayoutDashboard, ArrowRight } from "@/components/rh-icons";
 import Link from "next/link";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Table, TableContainer, TD, TH, THead, TR } from "@/components/ui/Table";
+import { rhDisplayName } from "@/lib/rh-display-name";
+import { readRhTokenIdentity } from "@/lib/rh-token";
 
 type Metrics = {
   vagas_abertas: number;
@@ -29,6 +31,7 @@ type Candidato = {
 };
 
 export default function RHDashboard() {
+  const reduceMotion = useReducedMotion();
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   const [recentCandidatos, setRecentCandidatos] = useState<Candidato[]>([]);
   const [showWelcome, setShowWelcome] = useState(false);
@@ -54,12 +57,12 @@ export default function RHDashboard() {
       // Pegar nome do usuário do token JWT
       if (token) {
         try {
-          const payload = JSON.parse(atob(token.split('.')[1]));
+          const payload = readRhTokenIdentity(token);
           const email = payload.email || storedEmail || "";
           const nome = payload.nome || "Usuário";
           
           setUserEmail(email);
-          setUserName(nome);
+          setUserName(rhDisplayName(nome));
           localStorage.setItem("rh_user_email", email);
           
           // Animação de boas-vindas desabilitada
@@ -117,11 +120,6 @@ export default function RHDashboard() {
     },
   ];
 
-  const quickActions = [
-    { label: "Nova Vaga", href: "/rh/vagas", icon: Briefcase },
-    { label: "Ver Candidatos", href: "/rh/candidatos", icon: UserCheck },
-  ];
-
   return (
     <RHLayout>
       {/* Animação de Boas-Vindas */}
@@ -133,111 +131,58 @@ export default function RHDashboard() {
         />
       )}
 
-      {/* Banner de Boas-vindas (Dezembro) */}
-      {(() => {
-        const hoje = new Date();
-        const isDezembro = hoje.getMonth() === 11; // 11 = dezembro
-        
-        if (!isDezembro) return null;
-        
-        return (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="mb-8 rounded-2xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 p-6 text-white shadow-xl relative overflow-hidden border border-white/10"
-          >
-            {/* Efeito de brilho sutil */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-red-400/30 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-green-400/30 to-transparent" />
-            
-            {/* Partículas sutis de fundo */}
-            <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
-              {[...Array(8)].map((_, i) => (
-                <motion.div
-                  key={i}
-                  className="absolute w-1 h-1 bg-white rounded-full"
-                  style={{
-                    left: `${Math.random() * 100}%`,
-                    top: `${Math.random() * 100}%`,
-                  }}
-                  animate={{
-                    opacity: [0.2, 0.8, 0.2],
-                    scale: [1, 1.5, 1],
-                  }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    delay: i * 0.4,
-                  }}
-                />
-              ))}
-            </div>
-
-            <div className="relative z-10">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h2 className="text-xl sm:text-2xl font-bold mb-2">
-                    Bem-vindo, {userName || 'Equipe RH'}
-                  </h2>
-                  <p className="text-sm text-white/90 leading-relaxed">
-                    Natal é tempo de renovar, agradecer e planejar o futuro.
-                    <br />
-                    <span className="font-semibold text-white">Boas Festas!</span>
-                  </p>
-                </div>
-                <div className="hidden sm:block">
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500/20 to-green-500/20 flex items-center justify-center border border-white/10">
-                    <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        );
-      })()}
-      
-      <div className="space-y-12">
+      <div className="rh-dashboard space-y-12">
         <SectionTitle
-          title="Dashboard"
-          subtitle="Visão geral do recrutamento e atividade recente"
+          title="Visão geral"
+          subtitle="Acompanhe vagas e candidaturas em um só lugar."
           icon={<LayoutDashboard className="h-5 w-5" />}
           right={
-            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-              <Link href="/rh/vagas" className="w-full sm:w-auto">
-                <Button gradient className="w-full sm:w-auto">
-                  <Briefcase className="h-4 w-4" />
-                  Nova Vaga
-                </Button>
+            <div className="rh-dashboard-actions">
+              <Link href="/rh/vagas" className="rh-action-primary">
+                <Briefcase size={16} />
+                Nova vaga
               </Link>
-              <Link href="/rh/candidatos" className="w-full sm:w-auto">
-                <Button variant="outline" tone="primary" className="w-full sm:w-auto">
-                  <UserCheck className="h-4 w-4" />
-                  Ver Candidatos
-                </Button>
+              <Link href="/rh/candidatos" className="rh-action-secondary">
+                <Users size={16} />
+                Ver candidatos
               </Link>
             </div>
           }
         />
 
+        {new Date().getMonth() === 11 && (
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="rh-seasonal-welcome"
+          >
+            <div className="rh-seasonal-welcome-content">
+              <div>
+                <span className="rh-seasonal-eyebrow">DEZEMBRO NO RH</span>
+                <h2>Bem-vindo, {userName || "equipe RH"}.</h2>
+                <p>Um novo encontro pode começar em cada candidatura. <strong>Boas festas!</strong></p>
+              </div>
+              <span className="rh-seasonal-welcome-art" aria-hidden="true">Novos caminhos,<br />novas histórias.</span>
+            </div>
+          </motion.div>
+        )}
+
         {/* Métricas */}
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="rh-metrics-grid grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {cards.map((card, i) => (
             <motion.div 
               key={i} 
-              initial={{ opacity: 0, y: 20 }} 
+              initial={reduceMotion ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }} 
-              transition={{ duration: 0.6, delay: i * 0.15 }} 
-              className="animate-[fadeInUp_0.6s_ease_forwards]"
-              style={{ animationDelay: `${i * 150}ms` }}
+              transition={{ duration: 0.45, delay: reduceMotion ? 0 : i * 0.1 }}
             >
-              <Card>
+              <Card className="rh-metric-card">
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
                       <card.icon className="h-6 w-6" />
                     </div>
-                    <Badge tone="neutral">Atualizado</Badge>
                   </div>
                   <CardDescription>{card.label}</CardDescription>
                 </CardHeader>
@@ -250,17 +195,15 @@ export default function RHDashboard() {
         </div>
 
         {/* Últimas candidaturas */}
-        <Card>
+        <Card className="rh-activity-card">
           <CardHeader>
             <div className="flex items-center justify-between gap-4">
               <div>
                 <CardTitle>Últimas candidaturas</CardTitle>
                 <CardDescription>Os 5 registros mais recentes</CardDescription>
               </div>
-              <Link href="/rh/candidatos">
-                <Button variant="ghost" tone="primary">
-                  Ver todos <ExternalLink className="h-4 w-4" />
-                </Button>
+              <Link href="/rh/candidatos" className="rh-text-link">
+                Ver todos <ArrowRight size={16} />
               </Link>
             </div>
           </CardHeader>
@@ -286,7 +229,7 @@ export default function RHDashboard() {
                         <TR key={c.id}>
                           <TD>
                             <div className="font-semibold text-neutral-900">{c.nome}</div>
-                            <div className="mt-1 flex items-center gap-2 text-xs text-neutral-500">
+                            <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-neutral-500">
                               <Mail className="h-3.5 w-3.5" /> {c.email}
                               {c.telefone ? (
                                 <>

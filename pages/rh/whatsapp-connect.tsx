@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import RHLayout from '@/components/RHLayout';
 import { apiGet, apiPost } from '@/lib/api';
-import { Smartphone, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { Smartphone, CheckCircle, XCircle, RefreshCw } from '@/components/rh-icons';
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -229,4 +229,3 @@ export default function WhatsAppConnect() {
     </RHLayout>
   );
 }
-

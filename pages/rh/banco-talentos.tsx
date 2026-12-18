@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { apiGet, apiPut } from "@/lib/api";
 import RHLayout from "@/components/RHLayout";
 import { motion } from "framer-motion";
-import { Star, Search, Filter, Mail, Phone, Calendar, Eye, MessageCircle, MapPin, Briefcase, CheckCircle, ArrowRight } from "lucide-react";
+import { Star, Search, Filter, Mail, Phone, Calendar, Eye, MessageCircle, MapPin, Briefcase, CheckCircle, ArrowRight } from "@/components/rh-icons";
 import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -442,4 +442,3 @@ export default function BancoTalentos() {
     </RHLayout>
   );
 }
-

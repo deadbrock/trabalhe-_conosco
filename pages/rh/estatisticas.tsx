@@ -7,7 +7,7 @@ import { motion } from "framer-motion";
 import {
   Users, TrendingUp, UserCheck, UserX, MapPin, BarChart2,
   RefreshCw, Calendar, Clock, Briefcase,
-} from "lucide-react";
+} from "@/components/rh-icons";
 
 // ── Recharts (SSR-safe) ──────────────────────────────────────────────────────
 const {

@@ -1,7 +1,15 @@
 import React, { PropsWithChildren } from "react";
+import { useRouter } from "next/router";
 import Header from "@/components/Header";
 
 export default function Layout({ children }: PropsWithChildren) {
+  const { pathname } = useRouter();
+
+  // RH pages manage their own navigation (or return link on the login screen).
+  if (pathname.startsWith("/rh")) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="min-h-screen text-foreground">
       <Header />
@@ -21,4 +29,3 @@ export default function Layout({ children }: PropsWithChildren) {
     </div>
   );
 }
-

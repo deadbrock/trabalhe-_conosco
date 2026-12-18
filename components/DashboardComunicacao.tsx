@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Mail, MessageSquare, TrendingUp, TrendingDown, Activity } from 'lucide-react';
+import { Mail, MessageSquare, TrendingUp, TrendingDown, Activity, BarChart2, Lightbulb, Smartphone, AlertTriangle, CheckCircle } from '@/components/rh-icons';
 import { apiGet } from '../lib/api';
 
 interface Estatisticas {
@@ -60,7 +60,7 @@ export default function DashboardComunicacao() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">📊 Métricas de Comunicação</h2>
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-gray-900"><BarChart2 className="h-6 w-6" /> Métricas de Comunicação</h2>
           <p className="text-gray-600 mt-1">Análise detalhada dos últimos {periodo} dias</p>
         </div>
         <select
@@ -120,7 +120,7 @@ export default function DashboardComunicacao() {
               <Mail className="w-6 h-6 text-blue-600" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">📧 Email</h3>
+              <h3 className="text-lg font-semibold text-gray-900">Email</h3>
               <p className="text-sm text-gray-600">{estatisticas.email.total} emails enviados</p>
             </div>
           </div>
@@ -179,7 +179,7 @@ export default function DashboardComunicacao() {
               <MessageSquare className="w-6 h-6 text-green-600" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-gray-900">💬 WhatsApp</h3>
+              <h3 className="text-lg font-semibold text-gray-900">WhatsApp</h3>
               <p className="text-sm text-gray-600">{estatisticas.whatsapp.total} mensagens enviadas</p>
             </div>
           </div>
@@ -234,13 +234,13 @@ export default function DashboardComunicacao() {
 
       {/* Insights e Recomendações */}
       <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-6 border border-purple-200">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">💡 Insights e Recomendações</h3>
+        <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-900 mb-4"><Lightbulb className="h-5 w-5" /> Insights e Recomendações</h3>
         <div className="grid md:grid-cols-2 gap-4">
           {/* WhatsApp vs Email */}
           {estatisticas.whatsapp.taxa_leitura > estatisticas.email.taxa_abertura && (
             <div className="bg-white rounded-lg p-4">
               <div className="flex items-start gap-3">
-                <div className="text-2xl">📱</div>
+                <Smartphone className="h-6 w-6 shrink-0 text-green-700" />
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">WhatsApp tem melhor engajamento</h4>
                   <p className="text-sm text-gray-600">
@@ -257,7 +257,7 @@ export default function DashboardComunicacao() {
           {falhasGeral > 0 && (
             <div className="bg-white rounded-lg p-4">
               <div className="flex items-start gap-3">
-                <div className="text-2xl">⚠️</div>
+                <AlertTriangle className="h-6 w-6 shrink-0 text-amber-700" />
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Atenção às falhas</h4>
                   <p className="text-sm text-gray-600">
@@ -273,7 +273,7 @@ export default function DashboardComunicacao() {
           {taxaSucessoGeral >= 95 && (
             <div className="bg-white rounded-lg p-4">
               <div className="flex items-start gap-3">
-                <div className="text-2xl">🎉</div>
+                <CheckCircle className="h-6 w-6 shrink-0 text-green-700" />
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Excelente desempenho!</h4>
                   <p className="text-sm text-gray-600">
@@ -289,7 +289,7 @@ export default function DashboardComunicacao() {
           {totalGeral > 0 && (
             <div className="bg-white rounded-lg p-4">
               <div className="flex items-start gap-3">
-                <div className="text-2xl">📊</div>
+                <BarChart2 className="h-6 w-6 shrink-0 text-primary" />
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Distribuição dos canais</h4>
                   <p className="text-sm text-gray-600">
@@ -310,15 +310,15 @@ export default function DashboardComunicacao() {
 
       {/* Comparativo Visual */}
       <div className="bg-white rounded-lg shadow-sm p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-6">📈 Comparativo de Performance</h3>
+        <h3 className="flex items-center gap-2 text-lg font-semibold text-gray-900 mb-6"><TrendingUp className="h-5 w-5" /> Comparativo de Performance</h3>
         <div className="space-y-6">
           {/* Total */}
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Volume Total</span>
               <div className="flex items-center gap-4 text-sm">
-                <span className="text-blue-600 font-semibold">📧 {estatisticas.email.total}</span>
-                <span className="text-green-600 font-semibold">💬 {estatisticas.whatsapp.total}</span>
+                <span className="inline-flex items-center gap-1 text-blue-600 font-semibold"><Mail className="h-4 w-4" /> {estatisticas.email.total}</span>
+                <span className="inline-flex items-center gap-1 text-green-600 font-semibold"><MessageSquare className="h-4 w-4" /> {estatisticas.whatsapp.total}</span>
               </div>
             </div>
             <div className="flex gap-1 h-4 bg-gray-100 rounded-full overflow-hidden">
@@ -338,8 +338,8 @@ export default function DashboardComunicacao() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Taxa de Entrega</span>
               <div className="flex items-center gap-4 text-sm">
-                <span className="text-blue-600 font-semibold">📧 {estatisticas.email.taxa_sucesso}%</span>
-                <span className="text-green-600 font-semibold">💬 {estatisticas.whatsapp.taxa_sucesso}%</span>
+                <span className="inline-flex items-center gap-1 text-blue-600 font-semibold"><Mail className="h-4 w-4" /> {estatisticas.email.taxa_sucesso}%</span>
+                <span className="inline-flex items-center gap-1 text-green-600 font-semibold"><MessageSquare className="h-4 w-4" /> {estatisticas.whatsapp.taxa_sucesso}%</span>
               </div>
             </div>
             <div className="flex gap-4">
@@ -367,8 +367,8 @@ export default function DashboardComunicacao() {
             <div className="flex items-center justify-between mb-2">
               <span className="text-sm font-medium text-gray-700">Taxa de Leitura/Abertura</span>
               <div className="flex items-center gap-4 text-sm">
-                <span className="text-blue-600 font-semibold">📧 {estatisticas.email.taxa_abertura}%</span>
-                <span className="text-green-600 font-semibold">💬 {estatisticas.whatsapp.taxa_leitura}%</span>
+                <span className="inline-flex items-center gap-1 text-blue-600 font-semibold"><Mail className="h-4 w-4" /> {estatisticas.email.taxa_abertura}%</span>
+                <span className="inline-flex items-center gap-1 text-green-600 font-semibold"><MessageSquare className="h-4 w-4" /> {estatisticas.whatsapp.taxa_leitura}%</span>
               </div>
             </div>
             <div className="flex gap-4">
@@ -395,4 +395,3 @@ export default function DashboardComunicacao() {
     </div>
   );
 }
-

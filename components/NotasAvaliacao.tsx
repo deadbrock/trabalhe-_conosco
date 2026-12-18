@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StickyNote, Star, Trash2, Edit2, Save, X } from 'lucide-react';
+import { StickyNote, Star, Trash2, Edit2, Save, X } from '@/components/rh-icons';
 import { apiGet, apiPost, apiPut, apiDelete } from '@/lib/api';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -503,4 +503,3 @@ export function AvaliacaoCandidato({ candidatoId }: {
     </div>
   );
 }
-

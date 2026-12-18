@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle, Circle, Clock, XCircle } from 'lucide-react';
+import { CheckCircle, Circle, Clock, XCircle } from '@/components/rh-icons';
 
 type TimelineStep = {
   label: string;
@@ -236,4 +236,3 @@ export function ProgressBar({
     </div>
   );
 }
-

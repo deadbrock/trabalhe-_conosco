@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { History, Filter, User, Calendar, Tag, FileText, MessageCircle, Star, ArrowRight } from 'lucide-react';
+import { History, Filter, User, Calendar, Tag, FileText, MessageCircle, Star, ArrowRight, Briefcase } from '@/components/rh-icons';
 import { apiGet } from '@/lib/api';
 import { motion } from 'framer-motion';
 
@@ -203,13 +203,13 @@ export default function ActivityLog({
 
                       {atividade.candidato_nome && (
                         <span className="flex items-center gap-1">
-                          👤 {atividade.candidato_nome}
+                          <User className="h-3 w-3" /> {atividade.candidato_nome}
                         </span>
                       )}
 
                       {atividade.vaga_titulo && (
                         <span className="flex items-center gap-1">
-                          💼 {atividade.vaga_titulo}
+                          <Briefcase className="h-3 w-3" /> {atividade.vaga_titulo}
                         </span>
                       )}
                     </div>
@@ -258,4 +258,3 @@ export function ActivityLogCompact({ candidatoId }: { candidatoId: number }) {
     </div>
   );
 }
-
